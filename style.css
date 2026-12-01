@@ -75,20 +75,23 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--rose); bord
 .avatar.ps5 { background: var(--ps); }
 .avatar.xbox { background: var(--xbox); }
 
-/* Mobile : barre d'onglets en bas */
+/* Mobile : logo + bouton ＋ + profil sur une ligne, onglets sur la ligne suivante.
+   (Pas de barre fixe en bas : elle entrerait en conflit avec la barre de Safari sur iPhone.) */
 @media (max-width: 820px) {
-  .onglets {
-    position: fixed; bottom: 0; left: 0; right: 0; justify-content: space-around;
-    background: rgba(14, 11, 22, .95); backdrop-filter: blur(12px);
-    border-top: 1px solid var(--bord); padding: .35rem .25rem calc(.35rem + env(safe-area-inset-bottom));
-    margin: 0;
-  }
-  .onglets a { flex-direction: column; gap: 0; font-size: .68rem; padding: .3em .4em; border-radius: 10px; }
-  .onglets a i { font-size: 1.2rem; line-height: 1.2; }
+  body { padding-bottom: 2rem; }
+  .entete { flex-wrap: wrap; row-gap: .5rem; padding-bottom: .4rem; }
   .entete .logo { margin-right: auto; }
+  .onglets {
+    order: 3; width: 100%; margin: 0; justify-content: space-between;
+    border-top: 1px solid var(--bord); padding-top: .4rem;
+  }
+  .onglets a { flex-direction: column; gap: 0; font-size: .68rem; padding: .3em .45em; border-radius: 10px; }
+  .onglets a i { font-size: 1.2rem; line-height: 1.2; }
   .profil-pastille .nom { display: none; }
   .profil-pastille { padding: .25em; }
+  #toast { bottom: calc(1.5rem + env(safe-area-inset-bottom)); }
 }
+.bouton-ajout { display: inline-flex; align-items: center; gap: .4em; margin-bottom: 1rem; }
 
 /* ---------- Mise en page ---------- */
 main { max-width: 1100px; margin: 0 auto; padding: 1.2rem 1rem 2rem; }

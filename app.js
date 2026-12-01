@@ -296,6 +296,7 @@ dlgAjout.addEventListener("close", async () => {
 app.addEventListener("click", async (e) => {
   const lire = e.target.closest("[data-lire]");
   if (lire) return ouvrirLecteur(lire.dataset.lire);
+  if (e.target.closest("[data-ajouter]")) return ouvrirAjout();
 
   const btn = e.target.closest("[data-action]");
   if (!btn) return;
@@ -459,7 +460,7 @@ function pageVideos() {
   if (f === "miennes") {
     contenu = mesVideos().length
       ? mesVideos().map((v) => carteVideo(v, { perso: true })).join("")
-      : `<div class="vide">Aucune vidéo pour l'instant.<br>Touchez <b>＋</b> pour coller un lien Instagram, TikTok ou YouTube, ou utilisez le Raccourci iPhone « GTA6 » depuis le bouton Partager.</div>`;
+      : `<div class="vide">Aucune vidéo pour l'instant.<br>Touchez <b>＋ Ajouter une vidéo</b> pour coller un lien Instagram, TikTok ou YouTube, ou utilisez le Raccourci iPhone « GTA6 » depuis le bouton Partager.</div>`;
   } else if (f === "partagees") {
     contenu = videosPartagees().map((v) => carteVideo(v)).join("") || `<p class="vide">Personne n'a encore partagé de vidéo avec vous.</p>`;
   } else {
@@ -468,6 +469,7 @@ function pageVideos() {
   return `
     <h1>Vidéos</h1>
     <p class="sous-titre">Vos vidéos sauvegardées, celles que l'autre vous a partagées, et les vidéos officielles.</p>
+    <button class="primaire bouton-ajout" data-ajouter>＋ Ajouter une vidéo</button>
     <div class="filtres">${Object.entries(onglets).map(([k, v]) => `<button data-filtre-video="${k}" class="${f === k ? "actif" : ""}">${v}</button>`).join("")}</div>
     <div class="grille">${contenu}</div>
     ${piedPage()}`;
