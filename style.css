@@ -77,6 +77,7 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--rose); bord
 
 /* Mobile : logo + bouton ＋ + profil sur une ligne, onglets sur la ligne suivante.
    (Pas de barre fixe en bas : elle entrerait en conflit avec la barre de Safari sur iPhone.) */
+html, body { overflow-x: clip; }
 @media (max-width: 820px) {
   body { padding-bottom: 2rem; }
   .entete { flex-wrap: wrap; row-gap: .5rem; padding-bottom: .4rem; }
@@ -85,12 +86,17 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--rose); bord
     order: 3; width: 100%; margin: 0; justify-content: space-between;
     border-top: 1px solid var(--bord); padding-top: .4rem;
   }
-  .onglets a { flex-direction: column; gap: 0; font-size: .68rem; padding: .3em .45em; border-radius: 10px; }
+  .onglets a {
+    flex: 1 1 0; min-width: 0; flex-direction: column; gap: 0; font-size: .66rem; white-space: nowrap;
+    padding: .3em .1em; border-radius: 10px; overflow: hidden; text-overflow: ellipsis;
+  }
   .onglets a i { font-size: 1.2rem; line-height: 1.2; }
   .profil-pastille .nom { display: none; }
   .profil-pastille { padding: .25em; }
   #toast { bottom: calc(1.5rem + env(safe-area-inset-bottom)); }
 }
+.apercu-vignette { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; border: 1px solid var(--bord); }
+.apercu-vignette[hidden] { display: none; }
 .ocr { display: flex; flex-direction: column; gap: .5rem; margin-top: -.3rem; }
 .ocr-lignes { display: flex; flex-direction: column; gap: .4rem; max-height: 220px; overflow-y: auto; }
 .ocr-lignes:empty { display: none; }

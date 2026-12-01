@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icon.svg">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <title>GTA 6 Hub</title>
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
   <header class="entete" hidden>
@@ -40,8 +40,9 @@
         <input name="titre" maxlength="120" placeholder="Ex. : spot à argent près de la plage">
       </label>
       <div class="ocr">
-        <button type="button" class="lien" id="btn-ocr">📷 Lire le titre sur une capture d'écran</button>
+        <button type="button" class="lien" id="btn-ocr">📷 Ajouter une capture d'écran (image + titre)</button>
         <input type="file" id="fichier-ocr" accept="image/*" hidden>
+        <img id="apercu-vignette" class="apercu-vignette" alt="Image de la vidéo" hidden>
         <div id="ocr-lignes" class="ocr-lignes"></div>
       </div>
       <label>Note <small>(facultatif)</small>
@@ -63,7 +64,8 @@
   </dialog>
 
   <div id="toast" role="status" aria-live="polite"></div>
+  <input type="file" id="fichier-vignette" accept="image/*" hidden>
 
-  <script type="module" src="app.js?v=6"></script>
+  <script type="module" src="app.js?v=7"></script>
 </body>
 </html>

@@ -220,7 +220,10 @@ const NOMS_PLATEFORMES = { youtube: "YouTube", instagram: "Instagram", tiktok: "
 
 function carteVideo(v, { perso = false } = {}) {
   const a = analyserLien(v.url);
-  const fond = a.plateforme === "youtube" && a.id ? `style="background-image:url('https://i.ytimg.com/vi/${encodeURIComponent(a.id)}/hqdefault.jpg')"` : "";
+  const fond = vignetteValide(v.vignette)
+    ? `style="background-image:url('${v.vignette}')"`
+    : a.plateforme === "youtube" && a.id ? `style="background-image:url('https://i.ytimg.com/vi/${encodeURIComponent(a.id)}/hqdefault.jpg')"` : "";
+  const avecImage = fond ? "avec-image" : "";
   const meta = [];
   if (v.chaine) meta.push(echapper(v.chaine));
   if (v.auteur && perso === false && v.user_id !== etat.profil.id) meta.push(`partagé par ${echapper(v.auteur)}`);
@@ -229,11 +232,12 @@ function carteVideo(v, { perso = false } = {}) {
     ? `<div class="outils">
          <button data-action="vu" data-id="${echapper(v.id)}">${v.vu ? "✓ Vue" : "Marquer vue"}</button>
          <button data-action="partage" data-id="${echapper(v.id)}">${v.partage ? "★ Partagée" : "Partager"}</button>
+         <button data-action="image" data-id="${echapper(v.id)}">🖼 ${v.vignette ? "Changer l'image" : "Ajouter une image"}</button>
          <button data-action="supprimer" data-id="${echapper(v.id)}">Supprimer</button>
        </div>`
     : "";
   return `<article class="carte video">
-    <button class="vignette ${a.plateforme} ${a.vertical ? "vertical" : ""}" ${fond} data-lire="${echapper(v.url)}" aria-label="Lire">
+    <button class="vignette ${avecImage || a.plateforme} ${a.vertical && !avecImage ? "vertical" : ""}" ${fond} data-lire="${echapper(v.url)}" aria-label="Lire">
       <span class="puce plateforme">${NOMS_PLATEFORMES[a.plateforme]}</span><span class="lire">▶</span>
     </button>
     <div class="corps">
@@ -308,14 +312,59 @@ function chargerTesseract() {
 // Lignes de l'interface Instagram à ignorer (boutons, compteurs, heures…)
 const BRUIT_OCR = /^(\d[\d\s,.]*\s?(k|m|j'aime|likes?|commentaires?|vues?)?|j'aime|aimé par|voir (la )?traduction|voir plus|il y a .*|suivre|suivi\(e\)|répondre|audio original.*|son original.*|\d{1,2}:\d{2}.*|ajouter un commentaire.*|envoyer|partager|enregistrer|reels?)$/i;
 
+// Propose chaque bloc de texte, puis chaque ligne séparément si le bloc en contient plusieurs.
 function blocsOCR(texte) {
-  return texte
-    .split(/\n\s*\n/)
-    .map((bloc) => bloc.split("\n").map((l) => l.trim()).filter((l) => l.length >= 3 && /\p{L}{2}/u.test(l) && !BRUIT_OCR.test(l)).join(" "))
-    .map((b) => sansHashtags(b.replace(/\s*(\.{3}|…)\s*plus$/i, "")))
-    .filter((b) => b.length >= 4);
+  const propre = (s) => sansHashtags(s.replace(/\s*(\.{3}|…)\s*plus$/i, ""));
+  const garder = (l) => l.length >= 3 && /\p{L}{2}/u.test(l) && !BRUIT_OCR.test(l);
+  const sortie = [];
+  for (const bloc of texte.split(/\n\s*\n/)) {
+    const lignes = bloc.split("\n").map((l) => l.trim()).filter(garder);
+    sortie.push(propre(lignes.join(" ")));
+    if (lignes.length > 1) sortie.push(...lignes.map(propre));
+  }
+  return sortie.filter((b) => b.length >= 4);
 }
 
+// Image de la vidéo : la capture d'écran, recadrée en 4:3 autour du centre et compressée (~50 Ko).
+async function reduireImage(fichier, largeur = 600) {
+  const bmp = await createImageBitmap(fichier);
+  const ratio = 4 / 3;
+  let sw = bmp.width, sh = sw / ratio;
+  if (sh > bmp.height) { sh = bmp.height; sw = sh * ratio; }
+  const sx = (bmp.width - sw) / 2;
+  const sy = Math.min(Math.max(bmp.height * 0.42 - sh / 2, 0), bmp.height - sh);
+  const c = document.createElement("canvas");
+  c.width = largeur;
+  c.height = Math.round(largeur / ratio);
+  c.getContext("2d").drawImage(bmp, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  bmp.close?.();
+  return c.toDataURL("image/jpeg", 0.72);
+}
+// Garde uniquement les pixels presque blancs (en noir sur fond blanc) pour aider la lecture.
+async function texteBlancSeul(fichier) {
+  const bmp = await createImageBitmap(fichier);
+  const echelle = Math.min(1, 1400 / bmp.width);
+  const c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * echelle);
+  c.height = Math.round(bmp.height * echelle);
+  const x = c.getContext("2d");
+  x.drawImage(bmp, 0, 0, c.width, c.height);
+  bmp.close?.();
+  const img = x.getImageData(0, 0, c.width, c.height);
+  const p = img.data;
+  for (let i = 0; i < p.length; i += 4) {
+    const min = Math.min(p[i], p[i + 1], p[i + 2]);
+    const v = min > 200 ? 0 : 255; // blanc/presque blanc -> noir, le reste -> blanc
+    p[i] = p[i + 1] = p[i + 2] = v;
+  }
+  x.putImageData(img, 0, 0);
+  return c;
+}
+
+const vignetteValide = (v) => typeof v === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v);
+
+let vignetteEnAttente = null;
+const apercu = $("#apercu-vignette");
 const zoneOCR = $("#ocr-lignes");
 const fichierOCR = $("#fichier-ocr");
 $("#btn-ocr").addEventListener("click", () => fichierOCR.click());
@@ -324,13 +373,23 @@ fichierOCR.addEventListener("change", async () => {
   const image = fichierOCR.files[0];
   fichierOCR.value = "";
   if (!image) return;
+  try {
+    vignetteEnAttente = await reduireImage(image);
+    apercu.src = vignetteEnAttente;
+    apercu.hidden = false;
+  } catch (e) {
+    console.error(e);
+  }
   zoneOCR.innerHTML = `<span class="mode-local">Lecture de la capture… (la première fois peut prendre une dizaine de secondes)</span>`;
   try {
     const T = await chargerTesseract();
     const worker = await T.createWorker("fra");
+    // 1re lecture : l'image telle quelle (texte sombre sur fond clair, mode sombre simple)
     const { data } = await worker.recognize(image);
+    // 2e lecture : seul le texte blanc est gardé (légendes posées sur la vidéo des Reels)
+    const { data: data2 } = await worker.recognize(await texteBlancSeul(image));
     await worker.terminate();
-    const blocs = blocsOCR(data.text);
+    const blocs = [...new Set([...blocsOCR(data.text), ...blocsOCR(data2.text)])].slice(0, 12);
     zoneOCR.innerHTML = blocs.length
       ? `<span class="mode-local">Touchez le texte à mettre dans le titre :</span>` +
         blocs.map((b) => `<button type="button" data-bloc="${echapper(b)}">${echapper(b)}</button>`).join("")
@@ -356,6 +415,9 @@ zoneOCR.addEventListener("click", (e) => {
 function ouvrirAjout(url = "") {
   formAjout.reset();
   zoneOCR.innerHTML = "";
+  vignetteEnAttente = null;
+  apercu.hidden = true;
+  apercu.removeAttribute("src");
   titreAuto = "";
   formAjout.url.value = url;
   $("#lbl-partage").textContent = "Partager aussi avec l'autre profil";
@@ -388,6 +450,7 @@ dlgAjout.addEventListener("close", async () => {
       titre: formAjout.titre.value.trim(),
       note: formAjout.note.value.trim(),
       partage: formAjout.partage.checked,
+      ...(vignetteEnAttente ? { vignette: vignetteEnAttente } : {}),
     });
     await rechargerVideos();
     toast("Vidéo enregistrée ✓");
@@ -419,11 +482,33 @@ app.addEventListener("click", async (e) => {
       await stockage.supprimerVideo(id);
     }
     if (action === "code") return basculerCode(btn.dataset.nom);
+    if (action === "image" && v) {
+      fichierVignette.dataset.id = id;
+      return fichierVignette.click();
+    }
     await rechargerVideos();
     afficher();
   } catch (err) {
     console.error(err);
     toast("Action impossible");
+  }
+});
+
+// Ajouter / changer l'image d'une vidéo déjà enregistrée
+const fichierVignette = $("#fichier-vignette");
+fichierVignette.addEventListener("change", async () => {
+  const image = fichierVignette.files[0];
+  const id = fichierVignette.dataset.id;
+  fichierVignette.value = "";
+  if (!image || !id) return;
+  try {
+    await stockage.modifierVideo(id, { vignette: await reduireImage(image) });
+    await rechargerVideos();
+    afficher();
+    toast("Image ajoutée ✓");
+  } catch (e) {
+    console.error(e);
+    toast("Impossible d'ajouter l'image");
   }
 });
 

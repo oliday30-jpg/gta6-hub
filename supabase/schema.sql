@@ -13,6 +13,10 @@ create table if not exists public.videos (
   created_at  timestamptz not null default now()
 );
 
+-- Image de la vidéo (capture d'écran réduite, JPEG en base64, ~50 Ko)
+alter table public.videos add column if not exists vignette text
+  check (vignette is null or (vignette like 'data:image/jpeg;base64,%' and length(vignette) < 400000));
+
 create index if not exists videos_user_idx on public.videos (user_id, created_at desc);
 
 -- Accès via l'API : seulement pour les personnes connectées (jamais "anon").
