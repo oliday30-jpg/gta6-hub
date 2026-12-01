@@ -1,0 +1,27 @@
+name: Mise à jour des actus GTA 6
+
+on:
+  schedule:
+    - cron: "0 5 * * *"   # chaque jour à 5 h UTC (6 h ou 7 h en France)
+  workflow_dispatch:       # bouton "Run workflow" pour lancer à la main
+
+permissions:
+  contents: write
+
+jobs:
+  actus:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Collecter les actus
+        run: python scripts/fetch_news.py
+      - name: Enregistrer si quelque chose a changé
+        run: |
+          git config user.name "gta6-hub-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/actus.json
+          git diff --cached --quiet || git commit -m "Actus du $(date -u +%Y-%m-%d)"
+          git push

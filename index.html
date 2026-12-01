@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e0b16">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GTA 6 Hub">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>GTA 6 Hub</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="entete" hidden>
+    <a href="#/accueil" class="logo">GTA<span>6</span> <small>Hub</small></a>
+    <nav class="onglets" aria-label="Rubriques">
+      <a href="#/accueil" data-route="accueil"><i>⌂</i>Accueil</a>
+      <a href="#/actus" data-route="actus"><i>◉</i>Actus</a>
+      <a href="#/guides" data-route="guides"><i>✦</i>Guides</a>
+      <a href="#/codes" data-route="codes"><i>⌨</i>Codes</a>
+      <a href="#/videos" data-route="videos"><i>▶</i>Vidéos</a>
+      <a href="#/bonsplans" data-route="bonsplans"><i>€</i>Bons plans</a>
+    </nav>
+    <button class="btn-ajouter" id="btn-ajouter" title="Ajouter une vidéo">＋</button>
+    <button class="profil-pastille" id="btn-profil"></button>
+  </header>
+
+  <main id="app"><p class="chargement">Chargement…</p></main>
+
+  <dialog id="dlg-ajout">
+    <form method="dialog" id="form-ajout">
+      <h2>Enregistrer une vidéo</h2>
+      <label>Lien (Instagram, TikTok, YouTube…)
+        <input name="url" type="url" required placeholder="https://www.instagram.com/reel/…">
+      </label>
+      <button type="button" class="lien" id="btn-coller">Coller depuis le presse-papiers</button>
+      <label>Titre <small>(facultatif)</small>
+        <input name="titre" maxlength="120" placeholder="Ex. : spot à argent près de la plage">
+      </label>
+      <label>Note <small>(facultatif)</small>
+        <textarea name="note" rows="2" maxlength="500"></textarea>
+      </label>
+      <label class="case"><input type="checkbox" name="partage"> <span id="lbl-partage">Partager aussi avec l'autre profil</span></label>
+      <div class="actions">
+        <button value="annuler" formnovalidate class="secondaire">Annuler</button>
+        <button value="ok" class="primaire">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-lecteur">
+    <div class="lecteur">
+      <button class="fermer" id="btn-fermer-lecteur" aria-label="Fermer">✕</button>
+      <div id="lecteur-contenu"></div>
+    </div>
+  </dialog>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
