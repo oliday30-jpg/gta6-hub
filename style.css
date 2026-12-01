@@ -91,6 +91,14 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--rose); bord
   .profil-pastille { padding: .25em; }
   #toast { bottom: calc(1.5rem + env(safe-area-inset-bottom)); }
 }
+.ocr { display: flex; flex-direction: column; gap: .5rem; margin-top: -.3rem; }
+.ocr-lignes { display: flex; flex-direction: column; gap: .4rem; max-height: 220px; overflow-y: auto; }
+.ocr-lignes:empty { display: none; }
+.ocr-lignes button {
+  text-align: left; background: var(--carte-2); border: 1px solid var(--bord); border-radius: 10px;
+  padding: .5em .7em; font-size: .85rem; line-height: 1.35;
+}
+.ocr-lignes button.choisi { border-color: var(--vert); color: var(--vert); }
 .bouton-ajout { display: inline-flex; align-items: center; gap: .4em; margin-bottom: 1rem; }
 
 /* ---------- Mise en page ---------- */

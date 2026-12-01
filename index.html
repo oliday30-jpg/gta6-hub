@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icon.svg">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <title>GTA 6 Hub</title>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <header class="entete" hidden>
@@ -39,6 +39,11 @@
       <label>Titre <small>(facultatif)</small>
         <input name="titre" maxlength="120" placeholder="Ex. : spot à argent près de la plage">
       </label>
+      <div class="ocr">
+        <button type="button" class="lien" id="btn-ocr">📷 Lire le titre sur une capture d'écran</button>
+        <input type="file" id="fichier-ocr" accept="image/*" hidden>
+        <div id="ocr-lignes" class="ocr-lignes"></div>
+      </div>
       <label>Note <small>(facultatif)</small>
         <textarea name="note" rows="2" maxlength="500"></textarea>
       </label>
@@ -59,6 +64,6 @@
 
   <div id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="app.js?v=3"></script>
+  <script type="module" src="app.js?v=4"></script>
 </body>
 </html>

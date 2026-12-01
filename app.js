@@ -288,8 +288,70 @@ async function remplirTitre() {
 }
 formAjout.url.addEventListener("input", () => { clearTimeout(remplirTitre.t); remplirTitre.t = setTimeout(remplirTitre, 400); });
 
+// Lecture du texte d'une capture d'écran (OCR), entièrement sur l'appareil, avec Tesseract.js.
+let tesseractPret = null;
+function chargerTesseract() {
+  return (tesseractPret ??= new Promise((ok, ko) => {
+    if (window.Tesseract) return ok(window.Tesseract);
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+    s.onload = () => ok(window.Tesseract);
+    s.onerror = () => { tesseractPret = null; ko(new Error("Lecteur de texte indisponible")); };
+    document.head.append(s);
+  }));
+}
+
+// Lignes de l'interface Instagram à ignorer (boutons, compteurs, heures…)
+const BRUIT_OCR = /^(\d[\d\s,.]*\s?(k|m|j'aime|likes?|commentaires?|vues?)?|j'aime|aimé par|voir (la )?traduction|voir plus|il y a .*|suivre|suivi\(e\)|répondre|audio original.*|son original.*|\d{1,2}:\d{2}.*|ajouter un commentaire.*|envoyer|partager|enregistrer|reels?)$/i;
+
+function blocsOCR(texte) {
+  return texte
+    .split(/\n\s*\n/)
+    .map((bloc) => bloc.split("\n").map((l) => l.trim()).filter((l) => l.length >= 3 && /\p{L}{2}/u.test(l) && !BRUIT_OCR.test(l)).join(" "))
+    .map((b) => b.replace(/\s+/g, " ").replace(/\s*(\.{3}|…)\s*plus$/i, "").trim())
+    .filter((b) => b.length >= 4);
+}
+
+const zoneOCR = $("#ocr-lignes");
+const fichierOCR = $("#fichier-ocr");
+$("#btn-ocr").addEventListener("click", () => fichierOCR.click());
+
+fichierOCR.addEventListener("change", async () => {
+  const image = fichierOCR.files[0];
+  fichierOCR.value = "";
+  if (!image) return;
+  zoneOCR.innerHTML = `<span class="mode-local">Lecture de la capture… (la première fois peut prendre une dizaine de secondes)</span>`;
+  try {
+    const T = await chargerTesseract();
+    const worker = await T.createWorker("fra");
+    const { data } = await worker.recognize(image);
+    await worker.terminate();
+    const blocs = blocsOCR(data.text);
+    zoneOCR.innerHTML = blocs.length
+      ? `<span class="mode-local">Touchez le texte à mettre dans le titre :</span>` +
+        blocs.map((b) => `<button type="button" data-bloc="${echapper(b)}">${echapper(b)}</button>`).join("")
+      : `<span class="mode-local">Aucun texte lisible trouvé sur cette image.</span>`;
+  } catch (e) {
+    console.error(e);
+    zoneOCR.innerHTML = `<span class="mode-local">Impossible de lire l'image (${echapper(e.message || "erreur")}).</span>`;
+  }
+});
+
+zoneOCR.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-bloc]");
+  if (!b) return;
+  const champ = formAjout.titre;
+  const actuel = champ.value === titreAuto ? "" : champ.value.trim();
+  let titre = actuel ? `${actuel} ${b.dataset.bloc}` : b.dataset.bloc;
+  if (titre.length > 120) titre = titre.slice(0, 119).trimEnd() + "…";
+  champ.value = titre;
+  titreAuto = "";
+  b.classList.add("choisi");
+});
+
 function ouvrirAjout(url = "") {
   formAjout.reset();
+  zoneOCR.innerHTML = "";
   titreAuto = "";
   formAjout.url.value = url;
   $("#lbl-partage").textContent = "Partager aussi avec l'autre profil";
