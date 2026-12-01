@@ -260,7 +260,7 @@ const OEMBED = {
 
 // Retire les hashtags (#gta6, #GTAVI…) et nettoie la ponctuation/espaces laissés derrière.
 const sansHashtags = (s) =>
-  s.replace(/[#＃][\p{L}\p{N}_]+/gu, " ").replace(/\s+([,.;:!?])/g, "$1").replace(/\s+/g, " ").replace(/^[\s,.;:·-]+|[\s,;:·-]+$/g, "").trim();
+  s.replace(/[#＃][\p{L}\p{N}_]+/gu, " ").replace(/\s+([,.])/g, "$1").replace(/\s+/g, " ").replace(/^[\s,.;:·-]+|[\s,;:·-]+$/g, "").trim();
 
 async function chercherTitre(url) {
   const { plateforme } = analyserLien(url);
