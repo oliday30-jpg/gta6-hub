@@ -251,12 +251,51 @@ function carteVideo(v, { perso = false } = {}) {
 const dlgAjout = $("#dlg-ajout");
 const formAjout = $("#form-ajout");
 
+// Titre automatique via les services officiels oEmbed (YouTube, TikTok).
+// Instagram n'a pas de service ouvert : le titre reste à saisir (facultatif).
+const OEMBED = {
+  youtube: (u) => `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(u)}`,
+  tiktok: (u) => `https://www.tiktok.com/oembed?url=${encodeURIComponent(u)}`,
+};
+
+async function chercherTitre(url) {
+  const { plateforme } = analyserLien(url);
+  if (!OEMBED[plateforme]) return "";
+  try {
+    const r = await fetch(OEMBED[plateforme](url));
+    if (!r.ok) return "";
+    const d = await r.json();
+    let titre = (d.title || "").replace(/(\s#[\p{L}\p{N}_]+)+\s*$/u, "").trim(); // hashtags de fin
+    if (d.author_name) titre = titre ? `${titre} · ${d.author_name}` : d.author_name;
+    return titre.length > 120 ? titre.slice(0, 119).trimEnd() + "…" : titre;
+  } catch {
+    return "";
+  }
+}
+
+let titreAuto = "";
+async function remplirTitre() {
+  const url = urlSure(formAjout.url.value.trim());
+  const champ = formAjout.titre;
+  if (!url || (champ.value && champ.value !== titreAuto)) return; // ne pas écraser un titre tapé à la main
+  const avant = champ.placeholder;
+  if (OEMBED[analyserLien(url).plateforme]) champ.placeholder = "Recherche du titre…";
+  const titre = await chercherTitre(url);
+  champ.placeholder = avant;
+  if (titre && (!champ.value || champ.value === titreAuto) && formAjout.url.value.trim() === url) {
+    champ.value = titreAuto = titre;
+  }
+}
+formAjout.url.addEventListener("input", () => { clearTimeout(remplirTitre.t); remplirTitre.t = setTimeout(remplirTitre, 400); });
+
 function ouvrirAjout(url = "") {
   formAjout.reset();
+  titreAuto = "";
   formAjout.url.value = url;
   $("#lbl-partage").textContent = "Partager aussi avec l'autre profil";
   dlgAjout.showModal();
-  if (!url) formAjout.url.focus();
+  if (url) remplirTitre();
+  else formAjout.url.focus();
 }
 
 $("#btn-ajouter").addEventListener("click", () => ouvrirAjout());
@@ -264,7 +303,7 @@ $("#btn-coller").addEventListener("click", async () => {
   try {
     const t = (await navigator.clipboard.readText()).trim();
     const m = t.match(/https?:\/\/\S+/);
-    if (m) formAjout.url.value = m[0];
+    if (m) { formAjout.url.value = m[0]; remplirTitre(); }
     else toast("Pas de lien dans le presse-papiers");
   } catch {
     toast("Collez le lien à la main (appui long › Coller)");
