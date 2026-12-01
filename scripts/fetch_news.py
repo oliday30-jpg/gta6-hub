@@ -32,6 +32,14 @@ FLUX_ARTICLES = [
     ("PlayStation Blog", "https://blog.fr.playstation.com/feed/"),
     ("Xbox Wire", "https://news.xbox.com/fr-fr/feed/"),
     ("Dealabs", "https://www.dealabs.com/rss/groupe/jeux-video"),
+    ("Journal du Geek", "https://www.journaldugeek.com/feed/"),
+    ("Dexerto", "https://www.dexerto.fr/feed/"),
+    ("ActuGaming", "https://www.actugaming.net/feed/"),
+    ("GamerGen", "https://www.gamergen.com/rss"),
+    ("Numerama", "https://www.numerama.com/feed/"),
+    ("01net", "https://www.01net.com/feed/"),
+    ("Clubic", "https://www.clubic.com/feed/news.rss"),
+    ("Frandroid", "https://www.frandroid.com/feed"),
 ]
 
 # Chaînes YouTube : (nom affiché, channel_id). Seules les vidéos GTA 6 sont gardées.
@@ -147,6 +155,17 @@ def lire_youtube(nom: str, channel_id: str) -> list[dict]:
     return sortie
 
 
+def lien_google_web(url: str) -> str:
+    """Les liens /rss/articles/ de Google Actualités sont bloqués dans un navigateur
+    (« We're sorry… automated queries »). La version web /articles/ redirige vers l'article."""
+    m = re.match(r"https://news\.google\.com/rss/articles/([^?]+)", url)
+    return f"https://news.google.com/articles/{m.group(1)}?hl=fr&gl=FR&ceid=FR:fr" if m else url
+
+
+def est_google(a: dict) -> bool:
+    return "news.google.com" in a["url"]
+
+
 def cle(titre: str) -> str:
     return re.sub(r"[^a-z0-9]", "", titre.lower())[:80]
 
@@ -174,14 +193,16 @@ def main() -> int:
     limite = (datetime.now(timezone.utc) - timedelta(days=GARDER_JOURS)).isoformat()
 
     # Fusion avec l'historique : les nouveaux d'abord, doublons retirés.
-    vus, fusion = set(), []
+    # Pour un même article, on préfère le lien direct du site à celui de Google Actualités.
+    par_cle: dict[str, dict] = {}
     for a in sorted(articles, key=lambda a: a["date"], reverse=True) + ancien.get("articles", []):
-        k = cle(a["titre"])
-        if k in vus or a["date"] < limite:
+        if a["date"] < limite:
             continue
-        vus.add(k)
-        fusion.append(a)
-    fusion.sort(key=lambda a: a["date"], reverse=True)
+        a["url"] = lien_google_web(a["url"])
+        k = cle(a["titre"])
+        if k not in par_cle or (est_google(par_cle[k]) and not est_google(a)):
+            par_cle[k] = a
+    fusion = sorted(par_cle.values(), key=lambda a: a["date"], reverse=True)
 
     vus_v, fusion_v = set(), []
     for v in videos + ancien.get("videos", []):
