@@ -15,6 +15,10 @@ create table if not exists public.videos (
 
 create index if not exists videos_user_idx on public.videos (user_id, created_at desc);
 
+-- Accès via l'API : seulement pour les personnes connectées (jamais "anon").
+revoke all on public.videos from anon;
+grant select, insert, update, delete on public.videos to authenticated;
+
 -- Sécurité : chacun voit ses vidéos + celles que l'autre a partagées.
 -- Personne d'autre (non connecté) ne voit rien.
 alter table public.videos enable row level security;

@@ -7,6 +7,6 @@
 // Supabase > Project Settings > API. La clé "anon" est faite pour être publique :
 // ce sont les règles de sécurité (supabase/schema.sql) qui protègent les données.
 export const CONFIG = {
-  supabaseUrl: "",
-  supabaseAnonKey: "",
+  supabaseUrl: "https://vqrachspjdglrjmnkpsn.supabase.co",
+  supabaseAnonKey: "sb_publishable_JVx-Qxzz43SscjgAs7by7g_xZQTvdXO",
 };
