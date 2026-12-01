@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icon.svg">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <title>GTA 6 Hub</title>
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
   <header class="entete" hidden>
@@ -32,7 +32,7 @@
 
   <dialog id="dlg-ajout">
     <form method="dialog" id="form-ajout">
-      <h2>Enregistrer une vidéo</h2>
+      <h2 id="titre-dlg-ajout">Enregistrer une vidéo</h2>
       <label>Lien (Instagram, TikTok, YouTube…)
         <input name="url" type="url" required placeholder="https://www.instagram.com/reel/…">
       </label>
@@ -44,6 +44,7 @@
         <button type="button" class="lien" id="btn-ocr">📷 Ajouter une capture d'écran (image + titre)</button>
         <input type="file" id="fichier-ocr" accept="image/*" hidden>
         <img id="apercu-vignette" class="apercu-vignette" alt="Image de la vidéo" hidden>
+        <button type="button" class="lien" id="btn-retirer-image" hidden>Retirer l'image</button>
         <div id="ocr-lignes" class="ocr-lignes"></div>
       </div>
       <label>Note <small>(facultatif)</small>
@@ -65,8 +66,7 @@
   </dialog>
 
   <div id="toast" role="status" aria-live="polite"></div>
-  <input type="file" id="fichier-vignette" accept="image/*" hidden>
 
-  <script type="module" src="app.js?v=9"></script>
+  <script type="module" src="app.js?v=10"></script>
 </body>
 </html>

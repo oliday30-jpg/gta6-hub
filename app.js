@@ -232,7 +232,7 @@ function carteVideo(v, { perso = false } = {}) {
     ? `<div class="outils">
          <button data-action="vu" data-id="${echapper(v.id)}">${v.vu ? "✓ Vue" : "Marquer vue"}</button>
          <button data-action="partage" data-id="${echapper(v.id)}">${v.partage ? "★ Partagée" : "Partager"}</button>
-         <button data-action="image" data-id="${echapper(v.id)}">🖼 ${v.vignette ? "Changer l'image" : "Ajouter une image"}</button>
+         <button data-action="modifier" data-id="${echapper(v.id)}">✏️ Modifier</button>
          <button data-action="supprimer" data-id="${echapper(v.id)}">Supprimer</button>
        </div>`
     : "";
@@ -375,8 +375,8 @@ fichierOCR.addEventListener("change", async () => {
   if (!image) return;
   try {
     vignetteEnAttente = await reduireImage(image);
-    apercu.src = vignetteEnAttente;
-    apercu.hidden = false;
+    imageRetiree = false;
+    montrerApercu(vignetteEnAttente);
   } catch (e) {
     console.error(e);
   }
@@ -412,16 +412,44 @@ zoneOCR.addEventListener("click", (e) => {
   b.classList.add("choisi");
 });
 
-function ouvrirAjout(url = "") {
+// Fenêtre « vidéo » : ajout (video = null) ou modification d'une vidéo existante.
+let videoEnEdition = null;
+let imageRetiree = false;
+const btnRetirerImage = $("#btn-retirer-image");
+
+function montrerApercu(src) {
+  apercu.hidden = !src;
+  btnRetirerImage.hidden = !src;
+  if (src) apercu.src = src;
+  else apercu.removeAttribute("src");
+}
+
+btnRetirerImage.addEventListener("click", () => {
+  vignetteEnAttente = null;
+  imageRetiree = true;
+  montrerApercu(null);
+});
+
+function ouvrirAjout(url = "", video = null) {
   formAjout.reset();
   zoneOCR.innerHTML = "";
   vignetteEnAttente = null;
-  apercu.hidden = true;
-  apercu.removeAttribute("src");
+  imageRetiree = false;
   titreAuto = "";
-  formAjout.url.value = url;
+  videoEnEdition = video;
+  montrerApercu(video && vignetteValide(video.vignette) ? video.vignette : null);
+  $("#titre-dlg-ajout").textContent = video ? "Modifier la vidéo" : "Enregistrer une vidéo";
+  formAjout.url.readOnly = !!video;
+  $("#btn-coller").hidden = !!video;
+  formAjout.url.value = video ? video.url : url;
+  if (video) {
+    formAjout.titre.value = video.titre || "";
+    formAjout.note.value = video.note || "";
+    formAjout.partage.checked = !!video.partage;
+  }
   $("#lbl-partage").textContent = "Partager aussi avec l'autre profil";
   dlgAjout.showModal();
+  if (video) return;
   if (url) remplirTitre();
   else formAjout.url.focus();
 }
@@ -442,6 +470,27 @@ dlgAjout.addEventListener("close", async () => {
   if (dlgAjout.returnValue !== "ok") return;
   const url = urlSure(formAjout.url.value.trim());
   if (!url) return toast("Lien invalide");
+
+  if (videoEnEdition) {
+    const champs = {
+      titre: formAjout.titre.value.trim(),
+      note: formAjout.note.value.trim(),
+      partage: formAjout.partage.checked,
+    };
+    if (vignetteEnAttente) champs.vignette = vignetteEnAttente;
+    else if (imageRetiree) champs.vignette = null;
+    try {
+      await stockage.modifierVideo(videoEnEdition.id, champs);
+      await rechargerVideos();
+      afficher();
+      toast("Vidéo modifiée ✓");
+    } catch (e) {
+      console.error(e);
+      toast("Échec de la modification");
+    }
+    return;
+  }
+
   if (etat.videos.some((v) => v.url === url && v.user_id === etat.profil.id)) return toast("Déjà dans votre vidéothèque");
   try {
     await stockage.ajouterVideo(etat.profil, {
@@ -482,33 +531,12 @@ app.addEventListener("click", async (e) => {
       await stockage.supprimerVideo(id);
     }
     if (action === "code") return basculerCode(btn.dataset.nom);
-    if (action === "image" && v) {
-      fichierVignette.dataset.id = id;
-      return fichierVignette.click();
-    }
+    if (action === "modifier" && v) return ouvrirAjout("", v);
     await rechargerVideos();
     afficher();
   } catch (err) {
     console.error(err);
     toast("Action impossible");
-  }
-});
-
-// Ajouter / changer l'image d'une vidéo déjà enregistrée
-const fichierVignette = $("#fichier-vignette");
-fichierVignette.addEventListener("change", async () => {
-  const image = fichierVignette.files[0];
-  const id = fichierVignette.dataset.id;
-  fichierVignette.value = "";
-  if (!image || !id) return;
-  try {
-    await stockage.modifierVideo(id, { vignette: await reduireImage(image) });
-    await rechargerVideos();
-    afficher();
-    toast("Image ajoutée ✓");
-  } catch (e) {
-    console.error(e);
-    toast("Impossible d'ajouter l'image");
   }
 });
 
