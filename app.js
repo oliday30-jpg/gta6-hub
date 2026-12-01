@@ -698,15 +698,16 @@ function pageCarte() {
   return `
     <h1>Carte interactive</h1>
     <p class="sous-titre">Tous les lieux de GTA 6 : véhicules, braquages, planques, collectibles, missions… Le site s'affiche en français automatiquement.</p>
-    <a class="carte magasin carte-gtamap" href="https://gtamap.io" target="_blank" rel="noopener">
-      <b>Ouvrir la carte gtamap.io ↗</b>
+    <a class="carte magasin carte-gtamap" href="https://gta6map.io/fr" target="_blank" rel="noopener">
+      <b>Ouvrir la carte gta6map.io ↗</b>
       <span class="resume">S'ouvre dans un nouvel onglet. Cochez « Trouvé » sur chaque lieu pour suivre votre progression.</span>
     </a>
     <section class="section">
       <h2>Astuces</h2>
       <ul class="astuces">
         <li>Le bouton <b>Menu</b> de la carte permet d'afficher ou masquer chaque catégorie (« Tout masquer » puis cochez seulement ce que vous cherchez).</li>
-        <li>Pour retrouver la carte d'un toucher : dans Safari, <b>Partager › Sur l'écran d'accueil</b> depuis gtamap.io.</li>
+        <li>Le bouton <b>Se connecter</b> de la carte (compte gratuit) garde vos lieux « Trouvé » sur tous vos appareils.</li>
+        <li>Pour retrouver la carte d'un toucher : dans Safari, <b>Partager › Sur l'écran d'accueil</b> depuis gta6map.io.</li>
         <li>Pas de publicité : installez un bloqueur pour Safari (ex. AdGuard ou 1Blocker sur l'App Store), puis activez-le dans <b>Réglages › Apps › Safari › Extensions</b>.</li>
       </ul>
     </section>
