@@ -258,6 +258,10 @@ const OEMBED = {
   tiktok: (u) => `https://www.tiktok.com/oembed?url=${encodeURIComponent(u)}`,
 };
 
+// Retire les hashtags (#gta6, #GTAVI…) et nettoie la ponctuation/espaces laissés derrière.
+const sansHashtags = (s) =>
+  s.replace(/[#＃][\p{L}\p{N}_]+/gu, " ").replace(/\s+([,.;:!?])/g, "$1").replace(/\s+/g, " ").replace(/^[\s,.;:·-]+|[\s,;:·-]+$/g, "").trim();
+
 async function chercherTitre(url) {
   const { plateforme } = analyserLien(url);
   if (!OEMBED[plateforme]) return "";
@@ -265,7 +269,7 @@ async function chercherTitre(url) {
     const r = await fetch(OEMBED[plateforme](url));
     if (!r.ok) return "";
     const d = await r.json();
-    let titre = (d.title || "").replace(/(\s#[\p{L}\p{N}_]+)+\s*$/u, "").trim(); // hashtags de fin
+    let titre = sansHashtags(d.title || "");
     if (d.author_name) titre = titre ? `${titre} · ${d.author_name}` : d.author_name;
     return titre.length > 120 ? titre.slice(0, 119).trimEnd() + "…" : titre;
   } catch {
@@ -308,7 +312,7 @@ function blocsOCR(texte) {
   return texte
     .split(/\n\s*\n/)
     .map((bloc) => bloc.split("\n").map((l) => l.trim()).filter((l) => l.length >= 3 && /\p{L}{2}/u.test(l) && !BRUIT_OCR.test(l)).join(" "))
-    .map((b) => b.replace(/\s+/g, " ").replace(/\s*(\.{3}|…)\s*plus$/i, "").trim())
+    .map((b) => sansHashtags(b.replace(/\s*(\.{3}|…)\s*plus$/i, "")))
     .filter((b) => b.length >= 4);
 }
 
