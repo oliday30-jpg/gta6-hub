@@ -30,7 +30,7 @@ Pour rafraîchir les actus à la main : `python scripts/fetch_news.py`
 1. Sur github.com : **New repository**, nommé par exemple `gta6-hub`, en **Public**. GitHub Pages gratuit demande un dépôt public. Aucune donnée personnelle n'y est stockée : les vidéos et les comptes sont dans Supabase.
 2. Envoyer les fichiers de ce dossier dans le dépôt.
 3. **Settings › Pages** : Source = *Deploy from a branch*, Branch = `main`, dossier `/ (root)`.
-4. Après une minute, le site est en ligne sur `https://VOTRE-PSEUDO.github.io/gta6-hub/`.
+4. Après une minute, le site est en ligne sur `https://oliday30-jpg.github.io/gta6-hub/`.
 5. **Actions** : ouvrir *Mise à jour des actus GTA 6* puis **Run workflow** pour vérifier. Ensuite, ça tourne seul chaque nuit.
 
 ### 2. Supabase : comptes et vidéos synchronisés
@@ -51,7 +51,7 @@ Pour rafraîchir les actus à la main : `python scripts/fetch_news.py`
 3. Ajoutez les actions dans cet ordre :
    1. **Recevoir** *URL et Texte* depuis **Partager** (bloc proposé automatiquement en haut).
    2. **Encoder l'URL**, avec *Entrée du raccourci*.
-   3. **Texte** : `https://VOTRE-PSEUDO.github.io/gta6-hub/?ajouter=` suivi de la variable *Texte encodé en URL*.
+   3. **Texte** : `https://oliday30-jpg.github.io/gta6-hub/?ajouter=` suivi de la variable *Texte encodé en URL*.
    4. **Ouvrir les URL**, avec *Texte*.
 4. Dans Instagram : **Partager (avion en papier) › Plus / ⋯ › GTA6**. Le site s'ouvre avec la fenêtre « Enregistrer » déjà remplie : un toucher sur **Enregistrer** suffit.
 
